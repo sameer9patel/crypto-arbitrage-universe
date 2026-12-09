@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: arbitrage-config
+  namespace: crypto-arbitrage
+data:
+  PAPER_TRADING: "true"
+  ENVIRONMENT: "production"
+  MIN_NET_SPREAD_PCT: "0.15"
+  MAX_POSITION_PER_SYMBOL_PCT: "2.0"
+  MAX_EXPOSURE_PER_EXCHANGE_PCT: "30.0"
+  MAX_DAILY_LOSS_PCT: "3.0"
+  ORDERBOOK_STALENESS_MAX_MS: "500"

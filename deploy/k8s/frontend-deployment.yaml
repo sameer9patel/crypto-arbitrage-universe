@@ -1,0 +1,43 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: arbitrage-frontend
+  namespace: crypto-arbitrage
+  labels:
+    app: arbitrage-frontend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: arbitrage-frontend
+  template:
+    metadata:
+      labels:
+        app: arbitrage-frontend
+    spec:
+      containers:
+        - name: frontend
+          image: crypto-arbitrage-frontend:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: arbitrage-frontend
+  namespace: crypto-arbitrage
+spec:
+  selector:
+    app: arbitrage-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+  type: LoadBalancer

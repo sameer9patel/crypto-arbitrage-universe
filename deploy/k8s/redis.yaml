@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: arbitrage-redis
+  namespace: crypto-arbitrage
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: arbitrage-redis
+  template:
+    metadata:
+      labels:
+        app: arbitrage-redis
+    spec:
+      containers:
+        - name: redis
+          image: redis:7-alpine
+          ports:
+            - containerPort: 6379
+          resources:
+            requests:
+              cpu: "200m"
+              memory: "256Mi"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: arbitrage-redis
+  namespace: crypto-arbitrage
+spec:
+  selector:
+    app: arbitrage-redis
+  ports:
+    - port: 6379
+      targetPort: 6379

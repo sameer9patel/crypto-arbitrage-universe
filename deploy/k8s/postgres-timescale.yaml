@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: arbitrage-postgres
+  namespace: crypto-arbitrage
+spec:
+  serviceName: "arbitrage-postgres"
+  replicas: 1
+  selector:
+    matchLabels:
+      app: arbitrage-postgres
+  template:
+    metadata:
+      labels:
+        app: arbitrage-postgres
+    spec:
+      containers:
+        - name: postgres
+          image: timescale/timescaledb:latest-pg16
+          ports:
+            - containerPort: 5432
+          env:
+            - name: POSTGRES_DB
+              value: arbitrage_universe
+            - name: POSTGRES_USER
+              value: postgres
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: arbitrage-secrets
+                  key: POSTGRES_PASSWORD
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: pgdata
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 50Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: arbitrage-postgres
+  namespace: crypto-arbitrage
+spec:
+  selector:
+    app: arbitrage-postgres
+  ports:
+    - port: 5432
+      targetPort: 5432
